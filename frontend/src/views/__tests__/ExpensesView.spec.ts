@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { categoriesApi, expensesApi, type Expense } from '@/api'
+import { ApiError, categoriesApi, expensesApi, type Expense } from '@/api'
 import { useExpensesStore } from '@/stores/expenses'
 import ExpensesView from '@/views/ExpensesView.vue'
 
@@ -31,7 +31,7 @@ function expense(overrides: Partial<Expense>): Expense {
 async function render() {
   const store = useExpensesStore()
   store.month = '2026-12'
-  const wrapper = mount(ExpensesView)
+  const wrapper = mount(ExpensesView, { global: { stubs: { RouterLink: true } } })
   await flushPromises()
   return wrapper
 }
@@ -101,5 +101,79 @@ describe('ExpensesView', () => {
     await wrapper.get('.field-error button').trigger('click')
     await flushPromises()
     expect(wrapper.findAll('.expense-row')).toHaveLength(2)
+  })
+
+  it('adds an expense and reloads the list', async () => {
+    expenses.create.mockResolvedValue(expense({ id: 3 }))
+    const wrapper = await render()
+
+    await wrapper.get('.filters .btn-primary').trigger('click')
+    const form = wrapper.get('form')
+    await form.get('input[name="amount"]').setValue('12,50')
+    await form.get('input[name="spent_on"]').setValue('2026-12-10')
+    await form.get('select[name="category_id"]').setValue(2)
+    await form.get('input[name="shop"]').setValue('  Orlen ')
+    await form.trigger('submit')
+    await flushPromises()
+
+    expect(expenses.create).toHaveBeenCalledWith({
+      amount: '12.50',
+      spent_on: '2026-12-10',
+      category_id: 2,
+      shop: 'Orlen',
+      description: null,
+    })
+    expect(expenses.list).toHaveBeenCalledTimes(2)
+    expect(wrapper.find('form').exists()).toBe(false)
+  })
+
+  it('preselects the filtered category in the form', async () => {
+    const wrapper = await render()
+
+    await wrapper.get('select[aria-label="Category"]').setValue(2)
+    await wrapper.get('.filters .btn-primary').trigger('click')
+
+    const select = wrapper.get<HTMLSelectElement>('select[name="category_id"]')
+    expect(select.element.value).toBe('2')
+  })
+
+  it('validates the form before calling the API', async () => {
+    const wrapper = await render()
+
+    await wrapper.get('.filters .btn-primary').trigger('click')
+    await wrapper.get('input[name="amount"]').setValue('0')
+    await wrapper.get('form').trigger('submit')
+
+    expect(expenses.create).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('Enter an amount greater than 0')
+    expect(wrapper.text()).toContain('Pick a category')
+  })
+
+  it('shows API field errors', async () => {
+    expenses.create.mockRejectedValue(
+      new ApiError(422, 'Please correct the highlighted fields', [
+        { field: 'shop', message: 'String should have at most 100 characters' },
+      ]),
+    )
+    const wrapper = await render()
+
+    await wrapper.get('.filters .btn-primary').trigger('click')
+    await wrapper.get('input[name="amount"]').setValue('5')
+    await wrapper.get('select[name="category_id"]').setValue(1)
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.get('input[name="shop"]').attributes('aria-invalid')).toBe('true')
+    expect(wrapper.text()).toContain('String should have at most 100 characters')
+  })
+
+  it('points to settings when there are no categories', async () => {
+    categories.list.mockResolvedValue([])
+    const wrapper = await render()
+
+    await wrapper.get('.filters .btn-primary').trigger('click')
+
+    expect(wrapper.find('form').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Add a category in')
   })
 })

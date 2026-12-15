@@ -15,6 +15,7 @@ a numeracja wersji na [Semantic Versioning](https://semver.org/lang/pl/).
 - Układ aplikacji z zakładkami Budget, Expenses i Settings (Vue Router), jasny i ciemny motyw. Interfejs jest po angielsku.
 - Zarządzanie kategoriami w Settings: lista, dodawanie, edycja nazwy i koloru, usuwanie z przeniesieniem wydatków do innej kategorii.
 - Lista wydatków w Expenses: wybór miesiąca, filtr kategorii i suma za miesiąc. Kwoty w polskim zapisie, np. „1 234,50 zł”.
+- Formularz dodawania wydatku: kwota (także z przecinkiem), data, kategoria, sklep i opis.
 
 ### Changed
 

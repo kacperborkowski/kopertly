@@ -17,3 +17,10 @@ export function formatMoney(amount: Money | number): string {
 export function formatCents(cents: number): string {
   return formatter.format(cents / 100)
 }
+
+export function parseAmount(input: string): string | null {
+  const normalized = input.replace(/\s/g, '').replace(',', '.')
+  if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null
+  if (Number(normalized) <= 0) return null
+  return normalized
+}

@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
-import { expensesApi, type Expense } from '@/api'
+import { expensesApi, type Expense, type ExpenseCreate } from '@/api'
 import { currentMonth } from '@/utils/dates'
 import { toCents } from '@/utils/money'
 
@@ -37,5 +37,11 @@ export const useExpensesStore = defineStore('expenses', () => {
     }
   }
 
-  return { items, loading, error, month, categoryId, totalCents, load }
+  async function create(data: ExpenseCreate) {
+    const expense = await expensesApi.create(data)
+    await load()
+    return expense
+  }
+
+  return { items, loading, error, month, categoryId, totalCents, load, create }
 })

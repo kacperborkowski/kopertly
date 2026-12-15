@@ -39,3 +39,11 @@ export function formatMonth(month: Month): string {
 export function formatDay(date: IsoDate): string {
   return dayFormatter.format(new Date(`${date}T00:00:00Z`))
 }
+
+export function todayIso(today: Date = new Date()): IsoDate {
+  return `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`
+}
+
+export function defaultDateFor(month: Month, today: Date = new Date()): IsoDate {
+  return currentMonth(today) === month ? todayIso(today) : `${month}-01`
+}

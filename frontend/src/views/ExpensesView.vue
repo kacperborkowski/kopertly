@@ -1,18 +1,29 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { computed, onMounted, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 
 import type { Expense } from '@/api'
 
+import ExpenseForm from '@/components/ExpenseForm.vue'
 import MonthPicker from '@/components/MonthPicker.vue'
 import { useCategoriesStore } from '@/stores/categories'
 import { useExpensesStore } from '@/stores/expenses'
-import { formatDay, formatMonth } from '@/utils/dates'
+import { defaultDateFor, formatDay, formatMonth } from '@/utils/dates'
 import { formatCents, formatMoney } from '@/utils/money'
 
 const expenses = useExpensesStore()
 const categories = useCategoriesStore()
 const { month, categoryId } = storeToRefs(expenses)
+
+const adding = ref(false)
+
+const newExpense = computed(() => ({
+  amount: '',
+  spent_on: defaultDateFor(month.value),
+  category_id: categoryId.value,
+  shop: '',
+  description: '',
+}))
 
 const categoriesById = computed(() => new Map(categories.items.map((c) => [c.id, c])))
 
@@ -36,13 +47,35 @@ watch([month, categoryId], () => expenses.load(), { immediate: true })
 
     <div class="filters">
       <MonthPicker v-model="month" />
-      <select v-model="categoryId" class="input" aria-label="Category">
-        <option :value="null">All categories</option>
-        <option v-for="category in categories.items" :key="category.id" :value="category.id">
-          {{ category.name }}
-        </option>
-      </select>
+      <div class="filters-right">
+        <select v-model="categoryId" class="input" aria-label="Category">
+          <option :value="null">All categories</option>
+          <option v-for="category in categories.items" :key="category.id" :value="category.id">
+            {{ category.name }}
+          </option>
+        </select>
+        <button v-if="!adding" class="btn btn-primary" @click="adding = true">Add expense</button>
+      </div>
     </div>
+
+    <section v-if="adding" class="card form-card">
+      <h2>New expense</h2>
+      <template v-if="categories.items.length === 0">
+        <p class="hint">
+          Add a category in <RouterLink :to="{ name: 'settings' }">Settings</RouterLink> first.
+        </p>
+        <button class="btn" @click="adding = false">Close</button>
+      </template>
+      <ExpenseForm
+        v-else
+        :categories="categories.items"
+        :initial="newExpense"
+        :save="expenses.create"
+        submit-label="Add expense"
+        @saved="adding = false"
+        @cancel="adding = false"
+      />
+    </section>
 
     <section class="card">
       <div class="summary">
@@ -85,6 +118,20 @@ watch([month, categoryId], () => expenses.load(), { immediate: true })
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 16px;
+}
+
+.filters-right {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.form-card {
+  margin-bottom: 16px;
+}
+
+.form-card h2 {
+  margin-bottom: 12px;
 }
 
 .summary {
