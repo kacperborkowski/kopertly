@@ -8,6 +8,7 @@ import ExpensesView from '@/views/ExpensesView.vue'
 
 vi.mock('@/api/categories')
 vi.mock('@/api/expenses')
+vi.mock('vue-chartjs', () => ({ Doughnut: { template: '<canvas />' } }))
 
 const categories = vi.mocked(categoriesApi)
 const plain = (text: string) => text.replace(/\s/g, ' ')
@@ -237,5 +238,17 @@ describe('ExpensesView', () => {
 
     expect(wrapper.get('.delete-panel').text()).toContain('Expense not found')
     expect(wrapper.findAll('.expense-row')).toHaveLength(2)
+  })
+
+  it('shows the category chart for all categories only', async () => {
+    const wrapper = await render()
+
+    const legend = wrapper.findAll('.legend-item .name').map((item) => item.text())
+    expect(legend).toEqual(['Fuel', 'Food'])
+
+    await wrapper.get('select[aria-label="Category"]').setValue(2)
+    await flushPromises()
+
+    expect(wrapper.find('.expense-chart').exists()).toBe(false)
   })
 })

@@ -3,11 +3,13 @@ import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref, watch } from 'vue'
 
 import type { Expense, ExpenseCreate } from '@/api'
+import ExpenseChart from '@/components/ExpenseChart.vue'
 import ExpenseForm from '@/components/ExpenseForm.vue'
 import MonthPicker from '@/components/MonthPicker.vue'
 import { useCategoriesStore } from '@/stores/categories'
 import { useExpensesStore } from '@/stores/expenses'
 import { defaultDateFor, formatDay, formatMonth } from '@/utils/dates'
+import { totalsByCategory } from '@/utils/expenses'
 import { formatCents, formatMoney, toAmountInput } from '@/utils/money'
 
 const expenses = useExpensesStore()
@@ -27,6 +29,8 @@ const newExpense = computed(() => ({
   shop: '',
   description: '',
 }))
+
+const totals = computed(() => totalsByCategory(expenses.items, categories.items))
 
 const categoriesById = computed(() => new Map(categories.items.map((c) => [c.id, c])))
 
@@ -132,6 +136,8 @@ watch([month, categoryId], () => expenses.load(), { immediate: true })
           formatCents(expenses.totalCents)
         }}</span>
       </div>
+
+      <ExpenseChart v-if="categoryId === null && totals.length > 0" :totals="totals" />
 
       <p v-if="expenses.loading && expenses.items.length === 0" class="hint">Loading…</p>
       <p v-else-if="expenses.error" class="field-error">
