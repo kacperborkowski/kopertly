@@ -1,14 +1,24 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
+import { createPinia } from 'pinia'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import App from '@/App.vue'
+import { categoriesApi, expensesApi } from '@/api'
 import { routes } from '@/router'
+
+vi.mock('@/api/categories')
+vi.mock('@/api/expenses')
+
+beforeEach(() => {
+  vi.mocked(categoriesApi.list).mockResolvedValue([])
+  vi.mocked(expensesApi.list).mockResolvedValue([])
+})
 
 async function mountAt(path: string) {
   const router = createRouter({ history: createMemoryHistory(), routes })
   await router.push(path)
-  const wrapper = mount(App, { global: { plugins: [router] } })
+  const wrapper = mount(App, { global: { plugins: [router, createPinia()] } })
   await flushPromises()
   return { wrapper, router }
 }

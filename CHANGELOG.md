@@ -14,6 +14,7 @@ a numeracja wersji na [Semantic Versioning](https://semver.org/lang/pl/).
 - Klient API we frontendzie: typy, funkcje dla kategorii, wydatków i budżetu, jednolity błąd `ApiError`.
 - Układ aplikacji z zakładkami Budget, Expenses i Settings (Vue Router), jasny i ciemny motyw. Interfejs jest po angielsku.
 - Zarządzanie kategoriami w Settings: lista, dodawanie, edycja nazwy i koloru, usuwanie z przeniesieniem wydatków do innej kategorii.
+- Lista wydatków w Expenses: wybór miesiąca, filtr kategorii i suma za miesiąc.
 
 ### Changed
 
