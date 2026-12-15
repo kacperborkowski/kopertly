@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import { formatCents, formatMoney, toCents } from '@/utils/money'
 
+const plain = (text: string) => text.replace(/\s/g, ' ')
+
 describe('money', () => {
   it('converts amounts to whole cents', () => {
     expect(toCents('12.50')).toBe(1250)
@@ -9,8 +11,9 @@ describe('money', () => {
     expect(toCents(19.99)).toBe(1999)
   })
 
-  it('formats amounts as PLN', () => {
-    expect(formatMoney('1234.5')).toBe('PLN\u00a01,234.50')
-    expect(formatCents(30)).toBe('PLN\u00a00.30')
+  it('formats amounts in Polish notation', () => {
+    expect(plain(formatMoney('1234.5'))).toBe('1 234,50 zł')
+    expect(plain(formatMoney('12345'))).toBe('12 345,00 zł')
+    expect(plain(formatCents(30))).toBe('0,30 zł')
   })
 })

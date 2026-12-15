@@ -10,6 +10,7 @@ vi.mock('@/api/categories')
 vi.mock('@/api/expenses')
 
 const categories = vi.mocked(categoriesApi)
+const plain = (text: string) => text.replace(/\s/g, ' ')
 const expenses = vi.mocked(expensesApi)
 
 const food = { id: 1, name: 'Food', color: '#4caf50' }
@@ -59,9 +60,9 @@ describe('ExpensesView', () => {
     expect(rows).toHaveLength(2)
     expect(rows[0]!.text()).toContain('Lidl')
     expect(rows[0]!.text()).toContain('Food · Weekly shopping')
-    expect(rows[0]!.text()).toContain('PLN\u00a045.20')
+    expect(plain(rows[0]!.text())).toContain('45,20 zł')
     expect(rows[1]!.find('.title').text()).toBe('Fuel')
-    expect(wrapper.get('[data-testid="total"]').text()).toBe('PLN\u00a0245.20')
+    expect(plain(wrapper.get('[data-testid="total"]').text())).toBe('245,20 zł')
   })
 
   it('reloads after changing month', async () => {
@@ -88,7 +89,7 @@ describe('ExpensesView', () => {
     const wrapper = await render()
 
     expect(wrapper.text()).toContain('No expenses in December 2026.')
-    expect(wrapper.get('[data-testid="total"]').text()).toBe('PLN\u00a00.00')
+    expect(plain(wrapper.get('[data-testid="total"]').text())).toBe('0,00 zł')
   })
 
   it('shows an error with retry', async () => {
