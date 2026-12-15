@@ -73,6 +73,9 @@ npm run dev
 
 - App: <http://localhost:5173>
 
+The frontend calls the API at `http://localhost:8000`. To use another address,
+copy `frontend/.env.example` to `frontend/.env.local` and change `VITE_API_URL`.
+
 ### Configuration
 
 Settings are read from environment variables or a `backend/.env` file.
