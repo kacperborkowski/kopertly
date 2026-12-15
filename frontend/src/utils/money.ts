@@ -24,3 +24,7 @@ export function parseAmount(input: string): string | null {
   if (Number(normalized) <= 0) return null
   return normalized
 }
+
+export function toAmountInput(amount: Money): string {
+  return amount.replace('.', ',')
+}

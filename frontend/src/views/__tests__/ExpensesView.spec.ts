@@ -176,4 +176,66 @@ describe('ExpensesView', () => {
     expect(wrapper.find('form').exists()).toBe(false)
     expect(wrapper.text()).toContain('Add a category in')
   })
+
+  it('edits an expense with its current values', async () => {
+    expenses.update.mockResolvedValue(expense({ id: 2 }))
+    const wrapper = await render()
+
+    await wrapper.findAll('.expense-row')[0]!.get('.btn-ghost').trigger('click')
+    const form = wrapper.get('.expense-item form')
+    expect(form.get<HTMLInputElement>('input[name="amount"]').element.value).toBe('45,20')
+    expect(form.get<HTMLInputElement>('input[name="shop"]').element.value).toBe('Lidl')
+
+    await form.get('input[name="amount"]').setValue('50')
+    await form.get('input[name="shop"]').setValue('')
+    await form.trigger('submit')
+    await flushPromises()
+
+    expect(expenses.update).toHaveBeenCalledWith(2, {
+      amount: '50',
+      spent_on: '2026-12-15',
+      category_id: 1,
+      shop: null,
+      description: 'Weekly shopping',
+    })
+    expect(expenses.list).toHaveBeenCalledTimes(2)
+    expect(wrapper.find('.expense-item form').exists()).toBe(false)
+  })
+
+  it('cancels editing without saving', async () => {
+    const wrapper = await render()
+
+    await wrapper.findAll('.expense-row')[0]!.get('.btn-ghost').trigger('click')
+    await wrapper.get('.expense-item form button[type="button"]').trigger('click')
+
+    expect(expenses.update).not.toHaveBeenCalled()
+    expect(wrapper.findAll('.expense-row')).toHaveLength(2)
+  })
+
+  it('deletes an expense after confirmation', async () => {
+    expenses.remove.mockResolvedValue(undefined)
+    const wrapper = await render()
+
+    await wrapper.findAll('.expense-row')[1]!.get('.btn-ghost-danger').trigger('click')
+    expect(plain(wrapper.get('.delete-panel').text())).toContain('200,00 zł')
+
+    await wrapper.get('.delete-panel .btn-danger').trigger('click')
+    await flushPromises()
+
+    expect(expenses.remove).toHaveBeenCalledWith(1)
+    expect(wrapper.findAll('.expense-row')).toHaveLength(1)
+    expect(plain(wrapper.get('[data-testid="total"]').text())).toBe('45,20 zł')
+  })
+
+  it('keeps the expense when deleting fails', async () => {
+    expenses.remove.mockRejectedValue(new Error('Expense not found'))
+    const wrapper = await render()
+
+    await wrapper.findAll('.expense-row')[0]!.get('.btn-ghost-danger').trigger('click')
+    await wrapper.get('.delete-panel .btn-danger').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('.delete-panel').text()).toContain('Expense not found')
+    expect(wrapper.findAll('.expense-row')).toHaveLength(2)
+  })
 })

@@ -2,20 +2,23 @@
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref, watch } from 'vue'
 
-import type { Expense } from '@/api'
-
+import type { Expense, ExpenseCreate } from '@/api'
 import ExpenseForm from '@/components/ExpenseForm.vue'
 import MonthPicker from '@/components/MonthPicker.vue'
 import { useCategoriesStore } from '@/stores/categories'
 import { useExpensesStore } from '@/stores/expenses'
 import { defaultDateFor, formatDay, formatMonth } from '@/utils/dates'
-import { formatCents, formatMoney } from '@/utils/money'
+import { formatCents, formatMoney, toAmountInput } from '@/utils/money'
 
 const expenses = useExpensesStore()
 const categories = useCategoriesStore()
 const { month, categoryId } = storeToRefs(expenses)
 
 const adding = ref(false)
+const editingId = ref<number | null>(null)
+const deletingId = ref<number | null>(null)
+const deleting = ref(false)
+const deleteError = ref('')
 
 const newExpense = computed(() => ({
   amount: '',
@@ -37,6 +40,51 @@ function meta(expense: Expense): string {
     .join(' · ')
 }
 
+function draftOf(expense: Expense) {
+  return {
+    amount: toAmountInput(expense.amount),
+    spent_on: expense.spent_on,
+    category_id: expense.category_id,
+    shop: expense.shop ?? '',
+    description: expense.description ?? '',
+  }
+}
+
+function saveEdit(id: number) {
+  return (data: ExpenseCreate) => expenses.update(id, data)
+}
+
+function startAdd() {
+  adding.value = true
+  editingId.value = null
+  deletingId.value = null
+}
+
+function startEdit(id: number) {
+  editingId.value = id
+  deletingId.value = null
+  adding.value = false
+}
+
+function startDelete(id: number) {
+  deletingId.value = id
+  deleteError.value = ''
+  editingId.value = null
+}
+
+async function confirmDelete(id: number) {
+  deleting.value = true
+  deleteError.value = ''
+  try {
+    await expenses.remove(id)
+    deletingId.value = null
+  } catch (err) {
+    deleteError.value = err instanceof Error ? err.message : 'Something went wrong'
+  } finally {
+    deleting.value = false
+  }
+}
+
 onMounted(() => categories.load())
 watch([month, categoryId], () => expenses.load(), { immediate: true })
 </script>
@@ -54,7 +102,7 @@ watch([month, categoryId], () => expenses.load(), { immediate: true })
             {{ category.name }}
           </option>
         </select>
-        <button v-if="!adding" class="btn btn-primary" @click="adding = true">Add expense</button>
+        <button v-if="!adding" class="btn btn-primary" @click="startAdd">Add expense</button>
       </div>
     </div>
 
@@ -94,16 +142,48 @@ watch([month, categoryId], () => expenses.load(), { immediate: true })
         No expenses in {{ formatMonth(month) }}.
       </p>
       <ul v-else class="expense-list" :class="{ stale: expenses.loading }">
-        <li v-for="expense in expenses.items" :key="expense.id" class="expense-row">
-          <span
-            class="swatch"
-            :style="{ background: categoriesById.get(expense.category_id)?.color }"
+        <li v-for="expense in expenses.items" :key="expense.id" class="expense-item">
+          <ExpenseForm
+            v-if="editingId === expense.id"
+            class="edit-form"
+            :categories="categories.items"
+            :initial="draftOf(expense)"
+            :save="saveEdit(expense.id)"
+            submit-label="Save"
+            @saved="editingId = null"
+            @cancel="editingId = null"
           />
-          <div class="details">
-            <span class="title">{{ expense.shop || categoryName(expense) || 'Expense' }}</span>
-            <span class="meta">{{ meta(expense) }}</span>
+          <div v-else class="expense-row">
+            <span
+              class="swatch"
+              :style="{ background: categoriesById.get(expense.category_id)?.color }"
+            />
+            <div class="details">
+              <span class="title">{{ expense.shop || categoryName(expense) || 'Expense' }}</span>
+              <span class="meta">{{ meta(expense) }}</span>
+            </div>
+            <span class="amount">{{ formatMoney(expense.amount) }}</span>
+            <div class="row-actions">
+              <button class="btn btn-ghost" @click="startEdit(expense.id)">Edit</button>
+              <button class="btn btn-ghost btn-ghost-danger" @click="startDelete(expense.id)">
+                Delete
+              </button>
+            </div>
           </div>
-          <span class="amount">{{ formatMoney(expense.amount) }}</span>
+          <div v-if="deletingId === expense.id" class="delete-panel" role="alert">
+            <p>Delete this expense of {{ formatMoney(expense.amount) }}?</p>
+            <div class="row-actions">
+              <button
+                class="btn btn-danger"
+                :disabled="deleting"
+                @click="confirmDelete(expense.id)"
+              >
+                Delete
+              </button>
+              <button class="btn" @click="deletingId = null">Cancel</button>
+            </div>
+            <p v-if="deleteError" class="field-error">{{ deleteError }}</p>
+          </div>
         </li>
       </ul>
     </section>
@@ -167,12 +247,37 @@ watch([month, categoryId], () => expenses.load(), { immediate: true })
   opacity: 0.5;
 }
 
+.expense-item {
+  border-top: 1px solid var(--border);
+}
+
+.edit-form {
+  padding: 12px 0;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.delete-panel {
+  margin-bottom: 10px;
+  padding: 12px;
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+}
+
+.delete-panel p {
+  margin: 0 0 8px;
+}
+
 .expense-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 4px 12px;
   padding: 10px 0;
-  border-top: 1px solid var(--border);
 }
 
 .swatch {
@@ -185,7 +290,7 @@ watch([month, categoryId], () => expenses.load(), { immediate: true })
 
 .details {
   display: flex;
-  flex: 1;
+  flex: 1 1 160px;
   flex-direction: column;
   min-width: 0;
 }
