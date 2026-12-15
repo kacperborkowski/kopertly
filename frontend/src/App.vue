@@ -2,9 +2,9 @@
 import { RouterLink, RouterView } from 'vue-router'
 
 const tabs = [
-  { to: { name: 'budget' }, label: 'Budżet' },
-  { to: { name: 'expenses' }, label: 'Wydatki' },
-  { to: { name: 'settings' }, label: 'Ustawienia' },
+  { to: { name: 'budget' }, label: 'Budget' },
+  { to: { name: 'expenses' }, label: 'Expenses' },
+  { to: { name: 'settings' }, label: 'Settings' },
 ]
 </script>
 
@@ -12,7 +12,7 @@ const tabs = [
   <div class="layout">
     <header class="header">
       <span class="brand">Kopertly</span>
-      <nav class="tabs" aria-label="Zakładki">
+      <nav class="tabs" aria-label="Tabs">
         <RouterLink v-for="tab in tabs" :key="tab.label" :to="tab.to" class="tab">
           {{ tab.label }}
         </RouterLink>

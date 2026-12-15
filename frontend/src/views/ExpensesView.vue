@@ -1,5 +1,5 @@
 <template>
   <section>
-    <h1>Wydatki</h1>
+    <h1>Expenses</h1>
   </section>
 </template>

@@ -12,7 +12,7 @@ a numeracja wersji na [Semantic Versioning](https://semver.org/lang/pl/).
 - Projekt frontendu w Vue 3 (Vite, TypeScript, Vue Router, Pinia, Vitest, ESLint, Prettier).
 - CORS w API, żeby frontend mógł wołać backend z przeglądarki (`KOPERTLY_CORS_ORIGINS`).
 - Klient API we frontendzie: typy, funkcje dla kategorii, wydatków i budżetu, jednolity błąd `ApiError`.
-- Układ aplikacji z zakładkami Budżet, Wydatki i Ustawienia (Vue Router), jasny i ciemny motyw.
+- Układ aplikacji z zakładkami Budget, Expenses i Settings (Vue Router), jasny i ciemny motyw. Interfejs jest po angielsku.
 
 ## [0.1.0] - 2026-11-25
 

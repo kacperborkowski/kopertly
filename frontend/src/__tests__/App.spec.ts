@@ -15,10 +15,10 @@ async function mountAt(path: string) {
 
 describe('App', () => {
   it('shows all tabs', async () => {
-    const { wrapper } = await mountAt('/budzet')
+    const { wrapper } = await mountAt('/budget')
 
     const labels = wrapper.findAll('nav a').map((link) => link.text())
-    expect(labels).toEqual(['Budżet', 'Wydatki', 'Ustawienia'])
+    expect(labels).toEqual(['Budget', 'Expenses', 'Settings'])
   })
 
   it('redirects root to budget', async () => {
@@ -28,18 +28,18 @@ describe('App', () => {
   })
 
   it('redirects unknown paths to budget', async () => {
-    const { router } = await mountAt('/cos-innego')
+    const { router } = await mountAt('/unknown-page')
 
     expect(router.currentRoute.value.name).toBe('budget')
   })
 
   it('switches view after clicking a tab', async () => {
-    const { wrapper, router } = await mountAt('/budzet')
+    const { wrapper, router } = await mountAt('/budget')
 
-    await wrapper.get('a[href="/wydatki"]').trigger('click')
+    await wrapper.get('a[href="/expenses"]').trigger('click')
 
-    await vi.waitFor(() => expect(wrapper.get('main h1').text()).toBe('Wydatki'))
+    await vi.waitFor(() => expect(wrapper.get('main h1').text()).toBe('Expenses'))
     expect(router.currentRoute.value.name).toBe('expenses')
-    expect(wrapper.get('a[href="/wydatki"]').classes()).toContain('router-link-active')
+    expect(wrapper.get('a[href="/expenses"]').classes()).toContain('router-link-active')
   })
 })

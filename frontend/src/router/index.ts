@@ -3,22 +3,22 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 export const routes: RouteRecordRaw[] = [
   { path: '/', redirect: { name: 'budget' } },
   {
-    path: '/budzet',
+    path: '/budget',
     name: 'budget',
     component: () => import('@/views/BudgetView.vue'),
-    meta: { title: 'Budżet' },
+    meta: { title: 'Budget' },
   },
   {
-    path: '/wydatki',
+    path: '/expenses',
     name: 'expenses',
     component: () => import('@/views/ExpensesView.vue'),
-    meta: { title: 'Wydatki' },
+    meta: { title: 'Expenses' },
   },
   {
-    path: '/ustawienia',
+    path: '/settings',
     name: 'settings',
     component: () => import('@/views/SettingsView.vue'),
-    meta: { title: 'Ustawienia' },
+    meta: { title: 'Settings' },
   },
   { path: '/:pathMatch(.*)*', redirect: { name: 'budget' } },
 ]

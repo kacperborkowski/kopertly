@@ -55,9 +55,9 @@ async function toApiError(response: Response): Promise<ApiError> {
   }
   if (Array.isArray(detail)) {
     const fieldErrors = toFieldErrors(detail as ValidationIssue[])
-    return new ApiError(response.status, 'Popraw zaznaczone pola', fieldErrors)
+    return new ApiError(response.status, 'Please correct the highlighted fields', fieldErrors)
   }
-  return new ApiError(response.status, `Błąd serwera (${response.status})`)
+  return new ApiError(response.status, `Server error (${response.status})`)
 }
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
@@ -75,7 +75,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   try {
     response = await fetch(buildUrl(path, query), init)
   } catch {
-    throw new ApiError(0, 'Brak połączenia z serwerem')
+    throw new ApiError(0, 'Cannot reach the server')
   }
 
   if (!response.ok) throw await toApiError(response)

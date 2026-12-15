@@ -1,5 +1,5 @@
 <template>
   <section>
-    <h1>Ustawienia</h1>
+    <h1>Settings</h1>
   </section>
 </template>

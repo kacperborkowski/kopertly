@@ -19,7 +19,7 @@ async function catchError(promise: Promise<unknown>): Promise<ApiError> {
   } catch (error) {
     if (error instanceof ApiError) return error
   }
-  throw new Error('Oczekiwano ApiError')
+  throw new Error('Expected ApiError')
 }
 
 afterEach(() => {
@@ -28,23 +28,21 @@ afterEach(() => {
 
 describe('request', () => {
   it('returns parsed JSON', async () => {
-    mockFetch(200, [{ id: 1, name: 'Jedzenie', color: '#4CAF50' }])
+    mockFetch(200, [{ id: 1, name: 'Food', color: '#4CAF50' }])
 
-    await expect(categoriesApi.list()).resolves.toEqual([
-      { id: 1, name: 'Jedzenie', color: '#4CAF50' },
-    ])
+    await expect(categoriesApi.list()).resolves.toEqual([{ id: 1, name: 'Food', color: '#4CAF50' }])
   })
 
   it('sends JSON body with method and header', async () => {
-    const fetchMock = mockFetch(201, { id: 2, name: 'Dom', color: '#9E9E9E' })
+    const fetchMock = mockFetch(201, { id: 2, name: 'Home', color: '#9E9E9E' })
 
-    await categoriesApi.create({ name: 'Dom' })
+    await categoriesApi.create({ name: 'Home' })
 
     const [url, init] = fetchMock.mock.calls[0]!
     expect(url).toBe(`${API_URL}/categories`)
     expect(init?.method).toBe('POST')
     expect(init?.headers).toEqual({ 'Content-Type': 'application/json' })
-    expect(JSON.parse(String(init?.body))).toEqual({ name: 'Dom' })
+    expect(JSON.parse(String(init?.body))).toEqual({ name: 'Home' })
   })
 
   it('adds only defined query params', async () => {
@@ -62,12 +60,12 @@ describe('request', () => {
   })
 
   it('turns string detail into ApiError', async () => {
-    mockFetch(409, { detail: 'Kategoria „Jedzenie” już istnieje' })
+    mockFetch(409, { detail: 'Category "Food" already exists' })
 
-    const error = await catchError(categoriesApi.create({ name: 'jedzenie' }))
+    const error = await catchError(categoriesApi.create({ name: 'food' }))
 
     expect(error.status).toBe(409)
-    expect(error.message).toBe('Kategoria „Jedzenie” już istnieje')
+    expect(error.message).toBe('Category "Food" already exists')
     expect(error.fieldErrors).toEqual([])
   })
 
@@ -76,7 +74,7 @@ describe('request', () => {
       detail: [{ loc: ['body', 'color'], msg: 'String should match pattern', type: 'x' }],
     })
 
-    const error = await catchError(categoriesApi.create({ name: 'Dom', color: 'zielony' }))
+    const error = await catchError(categoriesApi.create({ name: 'Home', color: 'zielony' }))
 
     expect(error.status).toBe(422)
     expect(error.fieldErrors).toEqual([{ field: 'color', message: 'String should match pattern' }])
@@ -91,6 +89,6 @@ describe('request', () => {
     const error = await catchError(categoriesApi.list())
 
     expect(error.status).toBe(0)
-    expect(error.message).toBe('Brak połączenia z serwerem')
+    expect(error.message).toBe('Cannot reach the server')
   })
 })
