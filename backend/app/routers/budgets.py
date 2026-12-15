@@ -20,7 +20,7 @@ from app.models import (
 )
 from app.months import month_range, previous_month
 
-router = APIRouter(prefix="/budgets", tags=["Budżet"])
+router = APIRouter(prefix="/budgets", tags=["Budgets"])
 
 ZERO = Decimal("0.00")
 
@@ -34,7 +34,7 @@ def _find_budget(session: Session, month: str) -> MonthlyBudget | None:
 def _get_or_404(session: Session, month: str) -> MonthlyBudget:
     budget = _find_budget(session, month)
     if budget is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, f"Nie ma budżetu na {month}")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"No budget for {month}")
     return budget
 
 
@@ -62,7 +62,7 @@ def _validate_allocations(session: Session, allocations: list[BudgetAllocationBa
     if duplicates:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
-            f"Kategoria może wystąpić w planie tylko raz (powtórzone id: {duplicates})",
+            f"Each category can appear in the plan only once (repeated ids: {duplicates})",
         )
     existing = set(
         session.exec(select(Category.id).where(col(Category.id).in_(category_ids))).all()
@@ -71,7 +71,7 @@ def _validate_allocations(session: Session, allocations: list[BudgetAllocationBa
     if missing:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
-            f"Nie ma kategorii o id {missing}",
+            f"Categories do not exist: {missing}",
         )
 
 
@@ -160,7 +160,7 @@ def copy_previous_budget(month: MonthPath, session: SessionDep) -> BudgetPublic:
     if _find_budget(session, month) is not None:
         raise HTTPException(
             status.HTTP_409_CONFLICT,
-            f"Budżet na {month} już istnieje",
+            f"Budget for {month} already exists",
         )
     source = _get_or_404(session, previous_month(month))
     budget = MonthlyBudget(month=month, income=source.income)

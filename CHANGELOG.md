@@ -14,6 +14,10 @@ a numeracja wersji na [Semantic Versioning](https://semver.org/lang/pl/).
 - Klient API we frontendzie: typy, funkcje dla kategorii, wydatków i budżetu, jednolity błąd `ApiError`.
 - Układ aplikacji z zakładkami Budget, Expenses i Settings (Vue Router), jasny i ciemny motyw. Interfejs jest po angielsku.
 
+### Changed
+
+- Komunikaty błędów i ostrzeżenia API są po angielsku, tak jak interfejs. Opis importowanych wydatków zaczyna się teraz od „Imported from spreadsheet: ”.
+
 ## [0.1.0] - 2026-11-25
 
 ### Added

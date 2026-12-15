@@ -60,7 +60,7 @@ def test_create_expense_rejects_missing_category(client: TestClient) -> None:
     )
 
     assert response.status_code == 422
-    assert response.json()["detail"] == "Nie ma kategorii o id 99"
+    assert response.json()["detail"] == "Category 99 does not exist"
 
 
 def test_list_expenses_newest_first(client: TestClient, category: dict, make_expense) -> None:

@@ -56,7 +56,7 @@ def test_import_creates_categories_expenses_and_income(client: TestClient) -> No
         "expenses_already_imported": 0,
         "budgets_with_income": 2,
         "skipped_labels": ["Suma"],
-        "warnings": ["„Weterynarz”, 2024-12: kwota ujemna (-30.00), pominięta"],
+        "warnings": ['"Weterynarz", 2024-12: negative amount (-30.00), skipped'],
     }
 
 
@@ -67,8 +67,8 @@ def test_imported_expenses_are_dated_last_day_of_month(client: TestClient) -> No
     expenses = client.get("/expenses", params={"category_id": categories["Koty :)"]}).json()
 
     assert [(e["spent_on"], e["amount"], e["description"]) for e in expenses] == [
-        ("2025-02-28", "150.00", "Import z arkusza: Koty :)"),
-        ("2024-12-31", "120.00", "Import z arkusza: Kot :)"),
+        ("2025-02-28", "150.00", "Imported from spreadsheet: Koty :)"),
+        ("2024-12-31", "120.00", "Imported from spreadsheet: Kot :)"),
     ]
 
 

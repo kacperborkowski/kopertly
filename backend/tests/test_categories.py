@@ -140,7 +140,7 @@ def test_delete_category_with_expenses_returns_409(
     response = client.delete(f"/categories/{category['id']}")
 
     assert response.status_code == 409
-    assert "(2)" in response.json()["detail"]
+    assert "has 2 expense(s)" in response.json()["detail"]
     assert client.get(f"/categories/{category['id']}").status_code == 200
 
 

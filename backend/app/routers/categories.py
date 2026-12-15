@@ -19,7 +19,7 @@ from app.models import (
 # Router to „mini-aplikacja” z grupą endpointów. W main.py dołączamy go do `app`.
 # - prefix: każdy adres w tym pliku zaczyna się od /categories,
 # - tags: grupa, pod którą endpointy pojawią się w /docs.
-router = APIRouter(prefix="/categories", tags=["Kategorie"])
+router = APIRouter(prefix="/categories", tags=["Categories"])
 
 
 # --- Funkcje pomocnicze ------------------------------------------------------
@@ -33,7 +33,7 @@ def _get_or_404(session: Session, category_id: int) -> Category:
     if category is None:
         # `raise` przerywa funkcję. FastAPI zamieni HTTPException na odpowiedź
         # z kodem 404 i JSON-em {"detail": "..."}.
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie ma takiej kategorii")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Category not found")
     return category
 
 
@@ -48,7 +48,7 @@ def _ensure_name_free(session: Session, name: str, exclude_id: int | None = None
     if exclude_id is not None:
         query = query.where(Category.id != exclude_id)
     if session.exec(query).first() is not None:
-        raise HTTPException(status.HTTP_409_CONFLICT, f"Kategoria „{name}” już istnieje")
+        raise HTTPException(status.HTTP_409_CONFLICT, f'Category "{name}" already exists')
 
 
 # --- Endpointy ---------------------------------------------------------------
@@ -120,8 +120,8 @@ def _ensure_no_expenses(session: Session, category: Category) -> None:
     if expense_count > 0:
         raise HTTPException(
             status.HTTP_409_CONFLICT,
-            f"Kategoria „{category.name}” ma wydatki ({expense_count}). "
-            "Podaj w parametrze move_to kategorię, do której je przenieść",
+            f'Category "{category.name}" has {expense_count} expense(s). '
+            "Pass move_to with the category to move them to",
         )
 
 
@@ -129,13 +129,13 @@ def _get_move_target(session: Session, category_id: int, move_to: int) -> Catego
     if move_to == category_id:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
-            "Nie można przenieść wydatków do usuwanej kategorii",
+            "Cannot move expenses to the category being deleted",
         )
     target = session.get(Category, move_to)
     if target is None:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
-            f"Nie ma kategorii o id {move_to}",
+            f"Category {move_to} does not exist",
         )
     return target
 

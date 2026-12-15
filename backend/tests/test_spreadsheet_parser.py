@@ -70,7 +70,7 @@ def test_warns_about_values_without_label() -> None:
     result = parse_spreadsheet(source)
 
     assert result.values == []
-    assert result.warnings == ["Arkusz 2025, wiersz 2: liczby bez nazwy, pominięte"]
+    assert result.warnings == ["Sheet 2025, row 2: numbers without a label, skipped"]
 
 
 def test_warns_about_text_values() -> None:
@@ -79,7 +79,7 @@ def test_warns_about_text_values() -> None:
     result = parse_spreadsheet(source)
 
     assert len(result.values) == 1
-    assert "„dużo”" in result.warnings[0]
+    assert '"dużo"' in result.warnings[0]
 
 
 def test_warns_about_year_sheet_without_month_header() -> None:

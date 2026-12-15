@@ -57,7 +57,7 @@ def parse_spreadsheet(source: BinaryIO) -> ParsedSpreadsheet:
     try:
         workbook = load_workbook(source, data_only=True, read_only=True)
     except (InvalidFileException, zipfile.BadZipFile, KeyError, OSError) as error:
-        raise SpreadsheetError("Nie udało się odczytać pliku .xlsx") from error
+        raise SpreadsheetError("Could not read the .xlsx file") from error
 
     result = ParsedSpreadsheet()
     sheet_rows: list[_SheetRow] = []
@@ -80,16 +80,14 @@ def parse_spreadsheet(source: BinaryIO) -> ParsedSpreadsheet:
         ]
 
     if not result.sheets:
-        raise SpreadsheetError(
-            "Nie znaleziono arkuszy lat (arkusz powinien nazywać się np. „2025”)"
-        )
+        raise SpreadsheetError('No year sheets found (a sheet should be named like "2025")')
     return result
 
 
 def _parse_year_sheet(year: str, rows: list[tuple], result: ParsedSpreadsheet) -> list[_SheetRow]:
     header_index, month_columns = _find_month_header(rows)
     if header_index is None:
-        result.warnings.append(f"Arkusz {year}: brak wiersza z nazwami miesięcy, pominięty")
+        result.warnings.append(f"Sheet {year}: no row with month names, skipped")
         return []
     result.sheets.append(year)
 
@@ -105,7 +103,7 @@ def _parse_year_sheet(year: str, rows: list[tuple], result: ParsedSpreadsheet) -
         if label is None:
             if any(value is not None for _, value in cells):
                 result.warnings.append(
-                    f"Arkusz {year}, wiersz {row_index + 1}: liczby bez nazwy, pominięte"
+                    f"Sheet {year}, row {row_index + 1}: numbers without a label, skipped"
                 )
             continue
         if all(value is None for _, value in cells):
@@ -117,8 +115,8 @@ def _parse_year_sheet(year: str, rows: list[tuple], result: ParsedSpreadsheet) -
             if amount is None:
                 if value is not None:
                     result.warnings.append(
-                        f"Arkusz {year}, „{label}”, miesiąc {month}: "
-                        f"wartość „{value}” to nie liczba, pominięta"
+                        f'Sheet {year}, "{label}", month {month}: '
+                        f'value "{value}" is not a number, skipped'
                     )
                 continue
             if amount != 0:

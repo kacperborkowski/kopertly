@@ -85,7 +85,7 @@ def test_preview_returns_warnings(client: TestClient) -> None:
 
     warnings = _preview(client, content).json()["warnings"]
 
-    assert warnings == ["Arkusz 2025, wiersz 3: liczby bez nazwy, pominięte"]
+    assert warnings == ["Sheet 2025, row 3: numbers without a label, skipped"]
 
 
 def test_preview_rejects_non_xlsx(client: TestClient) -> None:

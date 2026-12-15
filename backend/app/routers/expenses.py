@@ -14,7 +14,7 @@ from app.models import (
 )
 from app.months import month_range
 
-router = APIRouter(prefix="/expenses", tags=["Wydatki"])
+router = APIRouter(prefix="/expenses", tags=["Expenses"])
 
 MonthParam = Annotated[
     str | None,
@@ -28,7 +28,7 @@ REQUIRED_FIELDS = ("amount", "spent_on", "category_id")
 def _get_or_404(session: Session, expense_id: int) -> Expense:
     expense = session.get(Expense, expense_id)
     if expense is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie ma takiego wydatku")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Expense not found")
     return expense
 
 
@@ -36,7 +36,7 @@ def _ensure_category_exists(session: Session, category_id: int) -> None:
     if session.get(Category, category_id) is None:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
-            f"Nie ma kategorii o id {category_id}",
+            f"Category {category_id} does not exist",
         )
 
 
