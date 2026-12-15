@@ -87,6 +87,7 @@ cp .env.example .env
 |---|---|---|
 | `KOPERTLY_APP_NAME` | `Kopertly API` | name shown in the API docs |
 | `KOPERTLY_DATABASE_URL` | `sqlite:///./kopertly.db` | database location |
+| `KOPERTLY_CORS_ORIGINS` | `["http://localhost:5173"]` | frontend addresses allowed to call the API (JSON list) |
 
 ### Tests and linting
 

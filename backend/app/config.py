@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     # w folderze, z którego uruchamiasz serwer (czyli `backend/`).
     database_url: str = "sqlite:///./kopertly.db"
 
+    cors_origins: list[str] = ["http://localhost:5173"]
+
     # Konfiguracja samego mechanizmu ustawień:
     # - env_prefix: zmienne muszą zaczynać się od KOPERTLY_, żeby nie kolidować
     #   z innymi programami (np. KOPERTLY_APP_NAME ustawia pole app_name),

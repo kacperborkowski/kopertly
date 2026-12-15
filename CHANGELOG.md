@@ -10,6 +10,7 @@ a numeracja wersji na [Semantic Versioning](https://semver.org/lang/pl/).
 ### Added
 
 - Projekt frontendu w Vue 3 (Vite, TypeScript, Vue Router, Pinia, Vitest, ESLint, Prettier).
+- CORS w API, żeby frontend mógł wołać backend z przeglądarki (`KOPERTLY_CORS_ORIGINS`).
 
 ## [0.1.0] - 2026-11-25
 
