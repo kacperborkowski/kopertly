@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./kopertly.db"
 
     cors_origins: list[str] = ["http://localhost:5173"]
+    cors_origin_regex: str = r"^http://(localhost|127\.0\.0\.1)(:\d+)?$"
 
     # Konfiguracja samego mechanizmu ustawień:
     # - env_prefix: zmienne muszą zaczynać się od KOPERTLY_, żeby nie kolidować
