@@ -4,15 +4,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import App from '@/App.vue'
-import { categoriesApi, expensesApi } from '@/api'
+import { ApiError, budgetsApi, categoriesApi, expensesApi } from '@/api'
 import { routes } from '@/router'
 
 vi.mock('@/api/categories')
 vi.mock('@/api/expenses')
+vi.mock('@/api/budgets')
 
 beforeEach(() => {
   vi.mocked(categoriesApi.list).mockResolvedValue([])
   vi.mocked(expensesApi.list).mockResolvedValue([])
+  vi.mocked(budgetsApi.get).mockRejectedValue(new ApiError(404, 'No budget'))
 })
 
 async function mountAt(path: string) {

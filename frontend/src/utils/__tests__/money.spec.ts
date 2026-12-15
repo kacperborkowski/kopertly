@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatCents, formatMoney, parseAmount, toAmountInput, toCents } from '@/utils/money'
+import {
+  formatCents,
+  formatMoney,
+  parseAmount,
+  parsePlanAmount,
+  toAmountInput,
+  toCents,
+} from '@/utils/money'
 
 const plain = (text: string) => text.replace(/\s/g, ' ')
 
@@ -38,5 +45,19 @@ describe('parseAmount', () => {
 describe('toAmountInput', () => {
   it('uses a comma for the form field', () => {
     expect(toAmountInput('12.50')).toBe('12,50')
+  })
+})
+
+describe('parsePlanAmount', () => {
+  it('treats empty as zero and allows zero', () => {
+    expect(parsePlanAmount('')).toBe('0')
+    expect(parsePlanAmount('  ')).toBe('0')
+    expect(parsePlanAmount('0')).toBe('0')
+    expect(parsePlanAmount('1 200,5')).toBe('1200.5')
+  })
+
+  it('rejects text and negatives', () => {
+    expect(parsePlanAmount('abc')).toBeNull()
+    expect(parsePlanAmount('-1')).toBeNull()
   })
 })
