@@ -7,6 +7,10 @@ a numeracja wersji na [Semantic Versioning](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+### Added
+
+- Projekt frontendu w Vue 3 (Vite, TypeScript, Vue Router, Pinia, Vitest, ESLint, Prettier).
+
 ## [0.1.0] - 2026-11-25
 
 ### Added

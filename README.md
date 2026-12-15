@@ -23,7 +23,7 @@ You always see how much is left in each envelope.
 | Part | Technologies |
 |---|---|
 | Backend | Python 3.13, [FastAPI](https://fastapi.tiangolo.com/), [SQLModel](https://sqlmodel.tiangolo.com/), SQLite, pydantic-settings, openpyxl |
-| Frontend | React, Vite, TypeScript *(planned)* |
+| Frontend | [Vue 3](https://vuejs.org/), Vite, TypeScript, Vue Router, Pinia, Vitest, ESLint, Prettier |
 | AI | [LiteLLM](https://docs.litellm.ai/) for multiple providers *(planned)* |
 | Tooling | [uv](https://docs.astral.sh/uv/), pytest, [ruff](https://docs.astral.sh/ruff/), GitHub Actions |
 
@@ -40,7 +40,7 @@ kopertly/
 │   │   ├── routers/       # API endpoints
 │   │   └── importers/     # spreadsheet import
 │   └── tests/
-└── frontend/              # React app (planned)
+└── frontend/              # Vue 3 app
 ```
 
 ## Getting started
@@ -48,7 +48,7 @@ kopertly/
 ### Requirements
 
 - [uv](https://docs.astral.sh/uv/getting-started/installation/), which also installs the right Python version
-- Node.js 22 LTS (for the frontend, once it exists)
+- Node.js 22.18+ or 24.12+ (the frontend pins 26 in `.node-version`; [fnm](https://github.com/Schniz/fnm) picks it up automatically)
 
 ### Run the backend
 
@@ -62,6 +62,16 @@ uv run fastapi dev app/main.py
 
 On the first run, uv downloads Python 3.13 and installs the dependencies.
 The SQLite database (`kopertly.db`) is created automatically in `backend/`.
+
+### Run the frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+- App: <http://localhost:5173>
 
 ### Configuration
 
@@ -85,6 +95,11 @@ cd backend
 uv run pytest
 uv run ruff check .
 uv run ruff format .
+
+cd frontend
+npm run test:unit
+npm run lint
+npm run type-check
 ```
 
 ## Changelog
