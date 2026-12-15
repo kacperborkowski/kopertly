@@ -13,6 +13,7 @@ a numeracja wersji na [Semantic Versioning](https://semver.org/lang/pl/).
 - CORS w API, żeby frontend mógł wołać backend z przeglądarki (`KOPERTLY_CORS_ORIGINS`).
 - Klient API we frontendzie: typy, funkcje dla kategorii, wydatków i budżetu, jednolity błąd `ApiError`.
 - Układ aplikacji z zakładkami Budget, Expenses i Settings (Vue Router), jasny i ciemny motyw. Interfejs jest po angielsku.
+- Zarządzanie kategoriami w Settings: lista, dodawanie, edycja nazwy i koloru, usuwanie z przeniesieniem wydatków do innej kategorii.
 
 ### Changed
 
