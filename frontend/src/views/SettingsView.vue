@@ -4,6 +4,7 @@ import { onMounted, ref } from 'vue'
 import type { CategoryCreate } from '@/api'
 import CategoryDeletePanel from '@/components/CategoryDeletePanel.vue'
 import CategoryForm from '@/components/CategoryForm.vue'
+import SpreadsheetImport from '@/components/SpreadsheetImport.vue'
 import { useCategoriesStore } from '@/stores/categories'
 
 const store = useCategoriesStore()
@@ -73,10 +74,23 @@ function saveEdit(id: number) {
         </li>
       </ul>
     </section>
+
+    <section class="card">
+      <h2>Import from spreadsheet</h2>
+      <p class="hint">
+        Upload an .xlsx file with one sheet per year (named like 2025), months as columns and
+        monthly totals in rows. Importing the same file again does not create duplicates.
+      </p>
+      <SpreadsheetImport />
+    </section>
   </section>
 </template>
 
 <style scoped>
+.card + .card {
+  margin-top: 16px;
+}
+
 .category-list {
   margin: 16px 0 0;
   padding: 0;

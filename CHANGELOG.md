@@ -20,6 +20,7 @@ a numeracja wersji na [Semantic Versioning](https://semver.org/lang/pl/).
 - Wykres kołowy wydatków miesiąca według kategorii (Chart.js) z legendą: udział procentowy i kwota.
 - Planer budżetu w Budget: przychód i kwota na każdą kopertę, podsumowanie „zaplanowano / zostało do rozplanowania”, kopiowanie planu z poprzedniego miesiąca, usuwanie planu.
 - Plan vs wykonanie w Budget: paski postępu dla każdej koperty, ile zostało lub o ile przekroczono plan, wydatki w kopertach bez planu.
+- Import arkusza w Settings: podgląd wierszy z podpowiedziami, wybór celu dla każdego wiersza (nowa lub istniejąca kategoria, przychód, pominięcie), podsumowanie i wynik importu.
 
 ### Changed
 

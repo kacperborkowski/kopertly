@@ -75,3 +75,38 @@ export interface BudgetSummary {
   unallocated: Money
   categories: CategorySummary[]
 }
+
+export type ImportAction = 'category' | 'income' | 'skip'
+
+export interface ImportTarget {
+  action: ImportAction
+  category_id?: number | null
+  name?: string | null
+}
+
+export interface ImportRowPreview {
+  label: string
+  cells: number
+  negative_cells: number
+  total: Money
+  first_month: Month
+  last_month: Month
+  suggestion: ImportTarget
+}
+
+export interface ImportPreview {
+  sheets: string[]
+  first_month: Month
+  last_month: Month
+  rows: ImportRowPreview[]
+  warnings: string[]
+}
+
+export interface ImportResult {
+  categories_created: string[]
+  expenses_created: number
+  expenses_already_imported: number
+  budgets_with_income: number
+  skipped_labels: string[]
+  warnings: string[]
+}

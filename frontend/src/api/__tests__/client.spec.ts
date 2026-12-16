@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { ApiError, API_URL, categoriesApi, expensesApi } from '@/api'
+import { ApiError, API_URL, categoriesApi, expensesApi, importsApi } from '@/api'
 
 function mockFetch(status: number, body?: unknown) {
   const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
@@ -90,5 +90,19 @@ describe('request', () => {
 
     expect(error.status).toBe(0)
     expect(error.message).toBe('Cannot reach the server')
+  })
+
+  it('sends a spreadsheet with mapping as form data', async () => {
+    const fetchMock = mockFetch(200, {})
+    const file = new File(['xlsx'], 'Wydatki.xlsx')
+
+    await importsApi.apply(file, { Suma: { action: 'skip' } })
+
+    const [url, init] = fetchMock.mock.calls[0]!
+    expect(url).toBe(`${API_URL}/imports/spreadsheet`)
+    expect(init?.headers).toBeUndefined()
+    const form = init?.body as FormData
+    expect((form.get('file') as File).name).toBe('Wydatki.xlsx')
+    expect(JSON.parse(String(form.get('mapping')))).toEqual({ Suma: { action: 'skip' } })
   })
 })
