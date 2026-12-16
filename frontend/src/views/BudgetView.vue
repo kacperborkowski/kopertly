@@ -3,6 +3,7 @@ import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref, watch } from 'vue'
 
 import BudgetPlanner from '@/components/BudgetPlanner.vue'
+import BudgetProgress from '@/components/BudgetProgress.vue'
 import MonthPicker from '@/components/MonthPicker.vue'
 import { useBudgetsStore } from '@/stores/budgets'
 import { useCategoriesStore } from '@/stores/categories'
@@ -59,6 +60,11 @@ watch(
       <MonthPicker v-model="month" />
     </div>
 
+    <section v-if="budgets.summary && budgets.summary.categories.length > 0" class="card">
+      <h2 class="progress-title">Plan vs actual</h2>
+      <BudgetProgress :summary="budgets.summary" />
+    </section>
+
     <section class="card">
       <div class="card-header">
         <h2>Plan for {{ formatMonth(month) }}</h2>
@@ -113,6 +119,14 @@ watch(
 <style scoped>
 .toolbar {
   margin-bottom: 16px;
+}
+
+.card + .card {
+  margin-top: 16px;
+}
+
+.progress-title {
+  margin-bottom: 12px;
 }
 
 .card-header {

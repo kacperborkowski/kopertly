@@ -15,6 +15,7 @@ beforeEach(() => {
   vi.mocked(categoriesApi.list).mockResolvedValue([])
   vi.mocked(expensesApi.list).mockResolvedValue([])
   vi.mocked(budgetsApi.get).mockRejectedValue(new ApiError(404, 'No budget'))
+  vi.mocked(budgetsApi.summary).mockRejectedValue(new ApiError(404, 'No budget'))
 })
 
 async function mountAt(path: string) {

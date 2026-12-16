@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ApiError, budgetsApi, categoriesApi, type Budget } from '@/api'
+import { ApiError, budgetsApi, categoriesApi, type Budget, type BudgetSummary } from '@/api'
 import { useBudgetsStore } from '@/stores/budgets'
 import BudgetView from '@/views/BudgetView.vue'
 
@@ -22,6 +22,26 @@ const december: Budget = {
   allocations: [{ category_id: 1, amount: '1200.50' }],
 }
 
+const summary: BudgetSummary = {
+  month: '2026-12',
+  has_budget: true,
+  income: '5000.00',
+  planned_total: '1200.50',
+  spent_total: '200.00',
+  remaining_total: '1000.50',
+  unallocated: '3799.50',
+  categories: [
+    {
+      category_id: 1,
+      name: 'Food',
+      color: '#4caf50',
+      planned: '1200.50',
+      spent: '200.00',
+      remaining: '1000.50',
+    },
+  ],
+}
+
 async function render() {
   useBudgetsStore().month = '2026-12'
   const wrapper = mount(BudgetView, { global: { stubs: { RouterLink: true } } })
@@ -38,6 +58,7 @@ beforeEach(() => {
   vi.resetAllMocks()
   categories.list.mockResolvedValue([food, fuel])
   budgets.get.mockResolvedValue(december)
+  budgets.summary.mockResolvedValue(summary)
 })
 
 describe('BudgetView', () => {
@@ -149,5 +170,31 @@ describe('BudgetView', () => {
     await flushPromises()
 
     expect(budgets.get).toHaveBeenLastCalledWith('2027-01')
+  })
+
+  it('shows plan vs actual for the month', async () => {
+    const wrapper = await render()
+
+    expect(budgets.summary).toHaveBeenCalledWith('2026-12')
+    expect(wrapper.text()).toContain('Plan vs actual')
+    expect(plain(wrapper.get('.progress .row .status').text())).toBe('1 000,50 zł left')
+  })
+
+  it('hides plan vs actual when nothing is planned or spent', async () => {
+    budgets.summary.mockResolvedValue({ ...summary, categories: [] })
+
+    const wrapper = await render()
+
+    expect(wrapper.text()).not.toContain('Plan vs actual')
+  })
+
+  it('refreshes plan vs actual after saving', async () => {
+    budgets.save.mockResolvedValue(december)
+    const wrapper = await render()
+
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(budgets.summary).toHaveBeenCalledTimes(2)
   })
 })

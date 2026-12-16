@@ -19,6 +19,7 @@ a numeracja wersji na [Semantic Versioning](https://semver.org/lang/pl/).
 - Edycja i usuwanie wydatków z listy (usuwanie z potwierdzeniem).
 - Wykres kołowy wydatków miesiąca według kategorii (Chart.js) z legendą: udział procentowy i kwota.
 - Planer budżetu w Budget: przychód i kwota na każdą kopertę, podsumowanie „zaplanowano / zostało do rozplanowania”, kopiowanie planu z poprzedniego miesiąca, usuwanie planu.
+- Plan vs wykonanie w Budget: paski postępu dla każdej koperty, ile zostało lub o ile przekroczono plan, wydatki w kopertach bez planu.
 
 ### Changed
 
