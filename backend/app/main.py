@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from sqlmodel import text
 
 from app.config import get_settings
@@ -28,6 +29,14 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
 
 # `app` to cała nasza aplikacja webowa. Serwer (uvicorn) szuka właśnie tej zmiennej.
 app = FastAPI(title=settings.app_name, version=VERSION, lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_origin_regex=settings.cors_origin_regex or None,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Dołączamy endpointy z osobnych plików (routerów).
 app.include_router(categories.router)

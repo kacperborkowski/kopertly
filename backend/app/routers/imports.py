@@ -42,7 +42,7 @@ MappingAdapter = TypeAdapter(dict[str, ImportTarget])
 def read_upload(file: UploadFile) -> ParsedSpreadsheet:
     content = file.file.read(MAX_FILE_SIZE + 1)
     if len(content) > MAX_FILE_SIZE:
-        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "Plik jest za duży (limit 10 MB)")
+        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "File is too large (limit 10 MB)")
     try:
         return parse_spreadsheet(BytesIO(content))
     except SpreadsheetError as error:

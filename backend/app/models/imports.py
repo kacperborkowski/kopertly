@@ -24,9 +24,9 @@ class ImportTarget(SQLModel):
         has_id = self.category_id is not None
         has_name = self.name is not None
         if self.action == ImportAction.CATEGORY and has_id == has_name:
-            raise ValueError("Dla kategorii podaj dokładnie jedno: category_id albo name")
+            raise ValueError("For action=category give exactly one of category_id or name")
         if self.action != ImportAction.CATEGORY and (has_id or has_name):
-            raise ValueError("category_id i name podaje się tylko dla action=category")
+            raise ValueError("category_id and name are allowed only for action=category")
         return self
 
 

@@ -7,6 +7,27 @@ a numeracja wersji na [Semantic Versioning](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-16
+
+### Added
+
+- Projekt frontendu w Vue 3 (Vite, TypeScript, Vue Router, Pinia, Vitest, ESLint, Prettier).
+- CORS w API, żeby frontend mógł wołać backend z przeglądarki (`KOPERTLY_CORS_ORIGINS`). Domyślnie wpuszczany jest `localhost` na dowolnym porcie (`KOPERTLY_CORS_ORIGIN_REGEX`).
+- Klient API we frontendzie: typy, funkcje dla kategorii, wydatków i budżetu, jednolity błąd `ApiError`.
+- Układ aplikacji z zakładkami Budget, Expenses i Settings (Vue Router), jasny i ciemny motyw. Interfejs jest po angielsku.
+- Zarządzanie kategoriami w Settings: lista, dodawanie, edycja nazwy i koloru, usuwanie z przeniesieniem wydatków do innej kategorii.
+- Lista wydatków w Expenses: wybór miesiąca, filtr kategorii i suma za miesiąc. Kwoty w polskim zapisie, np. „1 234,50 zł”.
+- Formularz dodawania wydatku: kwota (także z przecinkiem), data, kategoria, sklep i opis.
+- Edycja i usuwanie wydatków z listy (usuwanie z potwierdzeniem).
+- Wykres kołowy wydatków miesiąca według kategorii (Chart.js) z legendą: udział procentowy i kwota.
+- Planer budżetu w Budget: przychód i kwota na każdą kopertę, podsumowanie „zaplanowano / zostało do rozplanowania”, kopiowanie planu z poprzedniego miesiąca, usuwanie planu.
+- Plan vs wykonanie w Budget: paski postępu dla każdej koperty, ile zostało lub o ile przekroczono plan, wydatki w kopertach bez planu.
+- Import arkusza w Settings: podgląd wierszy z podpowiedziami, wybór celu dla każdego wiersza (nowa lub istniejąca kategoria, przychód, pominięcie), podsumowanie i wynik importu.
+
+### Changed
+
+- Komunikaty błędów i ostrzeżenia API są po angielsku, tak jak interfejs. Opis importowanych wydatków zaczyna się teraz od „Imported from spreadsheet: ”.
+
 ## [0.1.0] - 2026-11-25
 
 ### Added
@@ -33,5 +54,6 @@ a numeracja wersji na [Semantic Versioning](https://semver.org/lang/pl/).
 - Backend: linter i formatowanie kodu (ruff)
 - Automatyczne tworzenie tagu i GitHub Release po zmianie wersji na `main`
 
-[Unreleased]: https://github.com/kacperborkowski/kopertly/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/kacperborkowski/kopertly/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/kacperborkowski/kopertly/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/kacperborkowski/kopertly/releases/tag/v0.1.0

@@ -15,7 +15,7 @@ from app.models import (
 )
 from app.months import month_range
 
-DESCRIPTION_PREFIX = "Import z arkusza: "
+DESCRIPTION_PREFIX = "Imported from spreadsheet: "
 
 
 class ImportMappingError(ValueError):
@@ -39,7 +39,7 @@ def apply_import(
     labels = list(dict.fromkeys(value.label for value in values))
     missing = [label for label in labels if label not in mapping]
     if missing:
-        raise ImportMappingError(f"Brak przypisania dla wierszy: {missing}")
+        raise ImportMappingError(f"Missing mapping for labels: {missing}")
 
     resolver = _CategoryResolver(session)
     targets = {label: resolver.resolve(mapping[label]) for label in labels}
@@ -61,7 +61,7 @@ def apply_import(
             continue
         if value.amount < 0:
             result.warnings.append(
-                f"„{value.label}”, {value.month}: kwota ujemna ({value.amount}), pominięta"
+                f'"{value.label}", {value.month}: negative amount ({value.amount}), skipped'
             )
             continue
         if action == ImportAction.INCOME:
@@ -128,7 +128,7 @@ class _CategoryResolver:
             return None
         if target.category_id is not None:
             if target.category_id not in self.by_id:
-                raise ImportMappingError(f"Nie ma kategorii o id {target.category_id}")
+                raise ImportMappingError(f"Category {target.category_id} does not exist")
             return target.category_id
         assert target.name is not None
         existing = self.by_name.get(target.name.lower())
