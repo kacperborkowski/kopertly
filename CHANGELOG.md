@@ -7,6 +7,8 @@ a numeracja wersji na [Semantic Versioning](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-16
+
 ### Added
 
 - Projekt frontendu w Vue 3 (Vite, TypeScript, Vue Router, Pinia, Vitest, ESLint, Prettier).
@@ -52,5 +54,6 @@ a numeracja wersji na [Semantic Versioning](https://semver.org/lang/pl/).
 - Backend: linter i formatowanie kodu (ruff)
 - Automatyczne tworzenie tagu i GitHub Release po zmianie wersji na `main`
 
-[Unreleased]: https://github.com/kacperborkowski/kopertly/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/kacperborkowski/kopertly/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/kacperborkowski/kopertly/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/kacperborkowski/kopertly/releases/tag/v0.1.0
