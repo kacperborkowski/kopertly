@@ -8,12 +8,12 @@ You always see how much is left in each envelope.
 
 | Feature | Status |
 |---|---|
-| **Categories:** user-defined envelopes with a name and color | ✅ API |
-| **Expenses:** add, edit, delete, filter by month and category | ✅ API |
-| **Budget:** monthly income and planned amount per envelope, copy last month's plan | ✅ API |
-| **Plan vs actual:** how much is planned, spent and left in each envelope | ✅ API |
-| **Spreadsheet import:** monthly totals from an `.xlsx` file (one sheet per year) | ✅ API |
-| **Web app:** budget, expenses with a chart, settings | planned |
+| **Categories:** user-defined envelopes with a name and color | ✅ |
+| **Expenses:** add, edit, delete, filter by month and category | ✅ |
+| **Budget:** monthly income and planned amount per envelope, copy last month's plan | ✅ |
+| **Plan vs actual:** how much is planned, spent and left in each envelope | ✅ |
+| **Spreadsheet import:** monthly totals from an `.xlsx` file (one sheet per year) | ✅ |
+| **Web app:** budget, expenses with a chart, settings | ✅ |
 | **Receipt scanning:** take a photo of a receipt and let AI read the items | planned |
 | **Bring your own AI:** connect OpenAI, Claude, Gemini or a local Ollama | planned |
 | **Chat:** talk with AI about your spending and budget | planned |
